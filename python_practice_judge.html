@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python Practice – Quản lý đề và chấm bài</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f5f8;--card:#fff;--ink:#16202e;--muted:#647084;--line:#e1e6ee;--blue:#2f5f98;--blue2:#244b7a;--tint:#eaf1f9;--yellow:#ffd43b;--ed:#141b26}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 "Be Vietnam Pro",system-ui,"Segoe UI",sans-serif}
+.ic{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+.bar{max-width:1320px;margin:auto;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--blue);color:var(--yellow)}
+.logo .ic{width:22px;height:22px}
+h1{margin:0;font-size:17px;line-height:1.3}h2{margin:0;font-size:15px;font-weight:600}
+.brand p,.muted{margin:0;color:var(--muted);font-size:12.5px}
+button,select,input,textarea{font-family:inherit;font-size:13px;color:inherit}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:7px 13px;border:1px solid transparent;border-radius:8px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.primary{background:var(--blue);color:#fff}.primary:hover{background:var(--blue2)}.primary:disabled{opacity:.6;cursor:wait}
+.secondary{background:var(--card);border-color:var(--line)}.secondary:hover{background:var(--bg);border-color:#c5cedb}
+.danger{background:transparent;color:#b42335}.danger:hover{background:#fdecee}
+.main-tabs{display:flex;gap:4px;padding:4px;background:var(--bg);border-radius:11px}
+.main-tab{background:none;color:var(--muted)}.main-tab.active{background:var(--card);color:var(--blue);box-shadow:0 1px 3px #16202e22}
+.wrap{max-width:1320px;margin:24px auto;padding:0 24px;display:grid;gap:18px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;min-width:0}
+.wrap.manage-mode{grid-template-columns:340px minmax(0,1fr)}
+.manage-mode aside{display:contents}.manage-mode #solveView,.solve-mode aside{display:none}
+.wrap.solve-mode{grid-template-columns:minmax(0,1fr)}
+#solveView{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px;align-items:start}
+.task-picker{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:12px 20px}
+.task-picker h2{white-space:nowrap}
+select,input[type=text],.modalarea{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.split{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+.head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.tasks{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.task{justify-content:flex-start;align-items:flex-start;flex-direction:column;text-align:left;padding:14px;background:var(--card);border-color:var(--line)}
+.task:hover{border-color:var(--blue)}.task.active{background:var(--tint);border-color:var(--blue)}
+.task small{display:flex;align-items:center;gap:6px;color:var(--muted);font-weight:400}
+.task small.done{color:#12704f}
+.tasks:empty::after{content:"Đề này chưa có bài tập. Nhấn “Thêm bài” để bắt đầu.";color:var(--muted)}
+.stats{display:flex;justify-content:space-between;margin-top:10px}.stats b{font-size:18px}
+.progress{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:8px 0}
+.progress>div{height:100%;width:0;background:var(--yellow);transition:width .25s}
+.badge{display:inline-block;padding:3px 9px;margin-bottom:10px;border-radius:6px;background:var(--tint);color:var(--blue);font-size:11px;font-weight:600}
+.badge:empty{display:none}
+.desc{margin-top:8px;color:#3d495c}
+pre,textarea.code,.modalarea,code{font-family:"JetBrains Mono",Consolas,monospace}
+.desc pre{padding:11px 13px;background:var(--bg);border-radius:8px;overflow:auto}
+textarea.code{display:block;width:100%;min-height:380px;resize:vertical;padding:18px;border:0;border-radius:10px;background:var(--ed);color:#e6edf7;line-height:1.75;tab-size:4;caret-color:var(--yellow)}
+.result{margin-top:14px;padding:13px 15px;border-radius:9px;background:var(--bg);white-space:pre-wrap;overflow-wrap:anywhere}
+.result.ok{background:#e8f7f0;color:#12704f}.result.bad{background:#fdecee;color:#a11f31}
+.line{display:flex;gap:8px;margin-top:8px;padding:9px 11px;background:var(--card);border-radius:7px;color:var(--ink);font-size:12.5px}
+.line .ic{margin-top:2px;color:#12704f}.line.fail .ic{color:#b42335}
+footer{max-width:1320px;margin:0 auto 24px;padding:0 24px;color:var(--muted);font-size:12px}
+.modal{display:none;position:fixed;inset:0;z-index:10;padding:18px;overflow:auto;background:#10182699}
+.modalbox{max-width:660px;margin:30px auto;padding:22px;background:var(--card);border-radius:14px;box-shadow:0 20px 60px #0004}
+.modalarea{min-height:100px;resize:vertical}
+label{display:block;margin:13px 0 5px;font-weight:600;font-size:12.5px}
+@media(max-width:860px){.wrap.manage-mode,#solveView{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.bar,.wrap,footer{padding-left:12px;padding-right:12px}.top{position:static}.main-tabs{width:100%}.main-tab{flex:1}.task-picker{flex-direction:column;align-items:stretch}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.exams{display:grid;gap:6px;max-height:260px;overflow:auto;padding:3px}
+.exams button{justify-content:space-between;text-align:left;background:var(--card);border-color:var(--line)}
+.exams small{color:var(--muted);font-weight:400;white-space:nowrap}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pills button{background:var(--card);border-color:var(--line);text-align:left}
+.pills .done .ic{color:#12704f}
+.exams button:hover,.pills button:hover{border-color:var(--blue)}
+.exams button[aria-pressed=true],.pills button[aria-pressed=true]{background:var(--tint);border-color:var(--blue);color:var(--blue2)}
+.task-picker{display:block}.task-picker h2{margin-bottom:10px}
+#solveView{grid-template-columns:230px minmax(0,4fr) minmax(0,6fr)}
+.task-picker{grid-column:auto;padding:14px;position:sticky;top:84px;max-height:calc(100vh - 108px);overflow:auto}
+.task-picker .pills{display:grid;gap:4px}
+.task-picker .pills button{justify-content:flex-start;border-color:transparent;padding:9px 10px}
+@media(max-width:1100px){#solveView{grid-template-columns:210px minmax(0,1fr)}.task-picker{grid-row:span 2}}
+@media(max-width:760px){#solveView{grid-template-columns:minmax(0,1fr)}.task-picker{grid-row:auto;position:static}.task-picker .pills{display:flex;flex-wrap:nowrap;overflow-x:auto;padding:3px}.task-picker .pills button{flex:none;border-color:var(--line)}}
+.editor{position:relative;background:var(--ed);border-radius:10px;overflow:hidden}
+.editor pre,.editor textarea.code{margin:0;padding:18px;border:0;font:13px/1.75 "JetBrains Mono",Consolas,monospace;font-variant-ligatures:none;letter-spacing:0;tab-size:4;white-space:pre}
+.editor pre{position:absolute;inset:0;overflow:hidden;pointer-events:none;color:#e6edf7}
+.editor pre code{display:block;font:inherit;width:max-content;min-width:100%}
+.editor textarea.code{position:relative;background:transparent;color:transparent;overflow:auto}
+.editor textarea::selection{background:#4c7fc055;color:transparent}
+.tk-c{color:#7f8da3}.tk-s{color:#a5d68a}.tk-n{color:#f5a97f}.tk-k{color:#c99bf2}.tk-b{color:#6fd0d8}.tk-f{color:#ffd43b}
+@media(forced-colors:active){.editor pre{display:none}.editor textarea.code{color:CanvasText}}
+.editor{background:#fff;border:1px solid var(--line)}
+.editor:focus-within{border-color:var(--blue)}
+.editor pre{color:var(--ink)}
+.editor textarea.code{caret-color:var(--ink)}
+.editor textarea::selection{background:#2f5f9833}
+.tk-c{color:#6a737d}.tk-s{color:#0f7b3f}.tk-n{color:#b4530a}.tk-k{color:#8b2fc9}.tk-b{color:#0a7285}.tk-f{color:#1f5fbf}
+.desc table{width:100%;border-collapse:collapse}.desc th,.desc td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}.desc th{background:var(--tint)}.desc td pre{margin:0;padding:0;background:none;white-space:pre-wrap}.desc p{margin:8px 0}
+</style></head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none"><symbol id="i-code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.500 2H20v20H6.500a2.5 2.5 0 0 1 0-5H20"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol><symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9M16.500 3.500a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="m6 3 14 9-14 9Z"/></symbol><symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.740 2.740L3 8M3 3v5h5"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol><symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-no" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></symbol><symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></symbol></svg>
+<header class="top"><div class="bar">
+ <div class="brand"><span class="logo"><svg class="ic" aria-hidden="true"><use href="#i-code"/></svg></span><div><h1>Python Practice</h1><p>Quản lý đề và luyện giải bài tập</p></div></div>
+ <nav class="main-tabs" aria-label="Chức năng chính">
+  <button class="main-tab active" id="manageTab" type="button"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>Quản lý đề</button>
+  <button class="main-tab" id="solveTab" type="button"><svg class="ic" aria-hidden="true"><use href="#i-code"/></svg>Làm bài</button>
+ </nav>
+</div></header>
+<main class="wrap">
+<aside>
+ <div class="panel">
+  <div class="head"><h2>Đề đang chọn</h2><button class="primary" id="newExam"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Tạo đề</button></div>
+  <div class="exams" id="examList" role="group" aria-label="Chọn đề"></div>
+  <div class="actions"><button class="secondary" id="renameExam"><svg class="ic" aria-hidden="true"><use href="#i-pen"/></svg>Sửa tên</button><button class="danger" id="deleteExam"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>Xóa đề</button></div>
+  <div class="actions split"><button class="secondary" id="importBtn"><svg class="ic" aria-hidden="true"><use href="#i-up"/></svg>Import JSON</button><button class="secondary" id="exportBtn"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>Export JSON</button><input type="file" id="jsonFile" accept=".json,application/json" hidden></div>
+  <div class="split"><h2>Tiến độ đề</h2>
+   <div class="stats"><span>Đạt <b id="done">0</b>/<span id="total">0</span> bài</span><span><b id="score">0</b> điểm</span></div>
+   <div class="progress"><div id="bar"></div></div>
+   <p class="muted">Bài hoàn thành khi vượt qua tất cả test case.</p></div>
+ </div>
+ <div class="panel"><div class="head"><h2>Bài tập trong đề</h2><button class="primary" id="newExercise"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Thêm bài</button></div><div class="tasks" id="tasks"></div>
+  <div class="actions"><button class="secondary" id="editExercise"><svg class="ic" aria-hidden="true"><use href="#i-pen"/></svg>Sửa bài</button><button class="danger" id="removeExercise"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg>Xóa bài</button></div></div>
+</aside>
+<section id="solveView">
+ <div class="panel task-picker"><h2>Bài tập</h2><div class="pills" id="pillList" role="group" aria-label="Chọn bài để làm"></div></div>
+ <div class="panel"><span class="badge" id="level">CƠ BẢN</span><h2 id="title">Chọn bài tập</h2><div class="desc" id="description">Chọn một bài tập trong đề để bắt đầu.</div></div>
+ <div class="panel"><div class="head"><h2>Trình soạn thảo</h2><span class="muted">Python 3, chạy trên trình duyệt</span></div>
+  <div class="editor"><pre aria-hidden="true"><code id="hl"></code></pre><textarea class="code" id="code" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Mã Python"></textarea></div>
+  <div class="actions"><button class="primary" id="run"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>Chạy bài</button><button class="secondary" id="reset"><svg class="ic" aria-hidden="true"><use href="#i-reset"/></svg>Khôi phục code mẫu</button></div>
+  <div id="result" class="result" role="status">Chọn bài tập, viết lời giải rồi nhấn “Chạy bài”.</div></div>
+</section></main>
+
+<div class="modal" id="examModal"><div class="modalbox"><div class="head"><h2 id="examModalTitle">Tạo đề mới</h2><button class="secondary" data-close="examModal" aria-label="Đóng"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+<label for="examName">Tên đề</label><input type="text" id="examName" placeholder="Ví dụ: Luyện tập Python cơ bản">
+<label for="examDesc">Mô tả đề</label><textarea class="modalarea" id="examDesc" placeholder="Mô tả nội dung đề..."></textarea>
+<div class="actions"><button class="primary" id="saveExam">Lưu đề</button><span class="muted" id="examError"></span></div></div></div>
+
+<div class="modal" id="exerciseModal"><div class="modalbox"><div class="head"><h2 id="exerciseModalTitle">Thêm bài tập</h2><button class="secondary" data-close="exerciseModal" aria-label="Đóng"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+<label for="exerciseName">Tên bài tập</label><input type="text" id="exerciseName" placeholder="Ví dụ: Tính tổng danh sách">
+<label for="exercisePoints">Điểm</label><input type="text" id="exercisePoints" inputmode="decimal"><label for="exerciseDesc">Đề bài (**đậm**, *nghiêng*, dòng bắt đầu bằng - là gạch đầu dòng, 10^6)</label><textarea class="modalarea" id="exerciseDesc" placeholder="Mô tả yêu cầu của bài..."></textarea>
+<label for="exerciseStarter">Code mẫu (không bắt buộc)</label><textarea class="modalarea" id="exerciseStarter" placeholder="# Viết lời giải tại đây"></textarea>
+<label for="exerciseTests">Test case dạng JSON</label><textarea class="modalarea" id="exerciseTests" style="min-height:190px" spellcheck="false">[
+ {"input":[1,2,3],"expected":6},
+ {"input":[5,5],"expected":10}
+]</textarea>
+<p class="muted">Mỗi test có input và output dạng chuỗi, xuống dòng viết là \n. Thêm "sample": true để hiện làm ví dụ.</p><label>Xem trước</label><div class="desc" id="preview"></div>
+<div class="actions"><button class="primary" id="saveExercise">Lưu bài tập</button><span class="muted" id="exerciseError"></span></div></div></div>
+
+<div class="modal" id="importModal"><div class="modalbox"><div class="head"><h2>Import đề từ JSON</h2><button class="secondary" data-close="importModal" aria-label="Đóng"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+<p class="muted">Dán JSON gồm title và exercises, hoặc chọn file từ máy.</p>
+<div class="actions"><button class="secondary" id="chooseJsonFile">Chọn file JSON từ máy</button></div><textarea class="modalarea" id="importText" style="min-height:260px" spellcheck="false" placeholder='{"title":"Tên đề","exercises":[{"title":"Bài 1","points":1,"description":"...","tests":[{"input":"1000 64","output":"16","sample":true}]}]}'></textarea>
+<div class="actions"><button class="primary" id="doImport">Import đề</button><span class="muted" id="importError"></span></div></div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const icon=n=>'<svg class="ic" aria-hidden="true"><use href="#i-'+n+'"/></svg>';
+const RUN_LABEL=icon('play')+'Chạy bài';
+const STORE='pythonPracticeExamsV3';
+let exams=[],examIndex=0,current=0;
+const JUDGE=`import io, sys, json, contextlib, traceback
+def judge(code, stdin):
+    old, sys.stdin = sys.stdin, io.StringIO(stdin + "\\n")
+    out, err = io.StringIO(), None
+    try:
+        with contextlib.redirect_stdout(out):
+            exec(compile(code, "bai_lam", "exec"), {"__name__": "__main__"})
+    except SystemExit:
+        pass
+    except BaseException as e:
+        err = traceback.format_exception_only(type(e), e)[-1].strip()
+    finally:
+        sys.stdin = old
+    return json.dumps({"out": out.getvalue(), "err": err})
+`;
+const DEFAULT=[{title:'Số bước mỗi epoch',points:1,description:'Một nhóm sinh viên đang huấn luyện mô hình nhận dạng ảnh. Bộ dữ liệu có tất cả **n bức ảnh**. Máy tính chỉ đưa vào mỗi lần tối đa **b ảnh**, gọi là một *batch*. Khi mọi ảnh đã được dùng đúng một lần thì xong một *epoch*. Nếu số ảnh còn lại ít hơn b, chúng vẫn tạo thành một batch.\n\n**Yêu cầu:** Tính số batch trong một epoch.\n\n**Dữ liệu vào:** một dòng gồm hai số nguyên:\n\n- n: tổng số ảnh trong bộ dữ liệu\n- b: số ảnh tối đa trong một batch\n\n(1 ≤ n, b ≤ 10^6)\n\n**Kết quả:** in ra số batch trong một epoch.',starter:'n, b = map(int, input().split())\n',
+tests:[['1000 64','16',true],['128 64','2'],['1 64','1'],['64 64','1'],['65 64','2'],['7 1','7'],['1000000 1','1000000'],['1000000 1000000','1']].map(([input,output,sample])=>({input,output,sample:!!sample}))}];
+const activeExam=()=>exams[examIndex];
+const activeExercises=()=>activeExam()?.exercises||[];
+const persist=()=>localStorage.setItem(STORE,JSON.stringify(exams));
+const newId=()=>'exam_'+Date.now()+'_'+Math.random().toString(16).slice(2);
+const pts=e=>e.points??1;
+const num=x=>String(Math.round(x*100)/100).replace('.',',');
+const validExercise=e=>e&&typeof e.title==='string'&&Array.isArray(e.tests)&&e.tests.length>0&&e.tests.every(t=>t&&typeof t.input==='string'&&typeof t.output==='string')&&(e.points===undefined||(Number.isFinite(e.points)&&e.points>=0));
+const validExam=x=>x&&typeof x.title==='string'&&Array.isArray(x.exercises)&&x.exercises.every(validExercise);
+const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function inline(t){return esc(t).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(\S(?:[^*]*?\S)?)\*/g,'<i>$1</i>').replace(/(\d)\^(\d+)/g,'$1<sup>$2</sup>');}
+function markdown(src){return String(src||'').trim().split(/\n\s*\n/).map(block=>{let html='',list=false;for(const line of block.split('\n')){const m=line.match(/^\s*[-•]\s+(.*)/);if(m){if(!list){html+='<ul>';list=true;}html+='<li>'+inline(m[1])+'</li>';}else{if(list){html+='</ul>';list=false;}html+='<p>'+inline(line)+'</p>';}}return html+(list?'</ul>':'');}).join('');}
+function samples(tests){const s=tests.filter(t=>t.sample);return s.length?'<p><b>Ví dụ:</b></p><table><tr><th>Input</th><th>Output</th></tr>'+s.map(t=>'<tr><td><pre>'+esc(t.input)+'</pre></td><td><pre>'+esc(t.output)+'</pre></td></tr>').join('')+'</table>':'';}
+function choice(box,on,pick){const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',on);b.onclick=()=>{if(!on)pick();};$(box).appendChild(b);return b;}
+function render(){
+ const list=activeExercises();
+ $('examList').innerHTML='';
+ exams.forEach((x,i)=>{const b=choice('examList',i===examIndex,()=>{examIndex=i;selectExercise(0);});const t=document.createElement('span'),n=document.createElement('small');t.textContent=x.title;n.textContent=x.exercises.length+' bài';b.append(t,n);});
+ $('tasks').innerHTML='';$('pillList').innerHTML='';
+ list.forEach((e,i)=>{const done=e.best===1,state=num(pts(e)*(e.best||0))+'/'+num(pts(e))+' điểm';
+  const b=document.createElement('button');b.className='task'+(i===current?' active':'');b.innerHTML='<strong></strong><small class="'+(done?'done':'')+'">'+icon(done?'ok':'circle')+state+'</small>';b.querySelector('strong').textContent=e.title;b.onclick=()=>selectExercise(i);$('tasks').appendChild(b);
+  const p=choice('pillList',i===current,()=>selectExercise(i));p.className=done?'done':'';p.innerHTML=icon(done?'ok':'circle');p.append(e.title);});
+ const max=list.reduce((s,e)=>s+pts(e),0),got=list.reduce((s,e)=>s+pts(e)*(e.best||0),0);
+ $('done').textContent=list.filter(e=>e.best===1).length;$('total').textContent=list.length;$('score').textContent=num(got)+'/'+num(max);$('bar').style.width=(max?got/max*100:0)+'%';
+}
+function selectExercise(i){
+ current=i;const e=activeExercises()[i];
+ $('title').textContent=e?e.title:'Đề chưa có bài tập';$('level').textContent=e?num(pts(e))+' điểm':'';
+ $('description').innerHTML=e?markdown(e.description)+samples(e.tests):'Nhấn “Thêm bài” để tạo bài tập hoặc import JSON.';
+ $('code').value=e?e.draft??e.starter??'':'';show('','Viết lời giải rồi nhấn “Chạy bài”.');render();
+}
+const showModal=id=>$(id).style.display='block',closeModal=id=>$(id).style.display='none';
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closeModal(b.dataset.close));
+function setMainMode(mode){const m=mode==='manage',w=document.querySelector('.wrap');w.classList.toggle('manage-mode',m);w.classList.toggle('solve-mode',!m);$('manageTab').classList.toggle('active',m);$('solveTab').classList.toggle('active',!m);}
+$('manageTab').onclick=()=>setMainMode('manage');
+$('solveTab').onclick=()=>{setMainMode('solve');loadEngine().catch(()=>{});};
+let examEditMode='new';
+function openExam(mode){examEditMode=mode;const x=mode==='edit'?activeExam():null;$('examModalTitle').textContent=x?'Sửa thông tin đề':'Tạo đề mới';$('examName').value=x?.title||'';$('examDesc').value=x?.description||'';$('examError').textContent='';showModal('examModal');}
+$('newExam').onclick=()=>openExam('new');$('renameExam').onclick=()=>openExam('edit');
+$('saveExam').onclick=()=>{const title=$('examName').value.trim(),description=$('examDesc').value.trim();if(!title){$('examError').textContent='Hãy nhập tên đề.';return;}
+ if(examEditMode==='new'){exams.push({id:newId(),title,description,exercises:[]});examIndex=exams.length-1;current=0;}else Object.assign(activeExam(),{title,description});
+ persist();selectExercise(current);closeModal('examModal');};
+$('deleteExam').onclick=()=>{if(exams.length<=1){alert('Cần giữ lại ít nhất một đề.');return;}if(!confirm('Xóa đề này và toàn bộ bài tập bên trong?'))return;exams.splice(examIndex,1);examIndex=0;persist();selectExercise(0);};
+let editIndex=-1;
+function preview(){let t=[];try{const v=JSON.parse($('exerciseTests').value);if(Array.isArray(v)&&v.every(x=>x&&typeof x.input==='string'&&typeof x.output==='string'))t=v;}catch(err){}$('preview').innerHTML=markdown($('exerciseDesc').value)+samples(t);}
+function openEditor(i){editIndex=i;const e=i<0?null:activeExercises()[i];$('exerciseError').textContent='';$('exerciseModalTitle').textContent=e?'Sửa bài tập':'Thêm bài tập';
+ $('exerciseName').value=e?.title||'';$('exercisePoints').value=e?pts(e):1;$('exerciseDesc').value=e?.description||'';$('exerciseStarter').value=e?.starter||'';
+ $('exerciseTests').value=JSON.stringify(e?.tests||[{input:'1000 64',output:'16',sample:true},{input:'128 64',output:'2'}],null,2);preview();showModal('exerciseModal');}
+$('exerciseDesc').oninput=preview;$('exerciseTests').oninput=preview;
+$('newExercise').onclick=()=>openEditor(-1);$('editExercise').onclick=()=>{if(activeExercises()[current])openEditor(current);};
+$('saveExercise').onclick=()=>{try{const obj={title:$('exerciseName').value.trim(),points:Number($('exercisePoints').value),description:$('exerciseDesc').value.trim(),starter:$('exerciseStarter').value,tests:JSON.parse($('exerciseTests').value)};
+ if(!obj.title)throw Error('Hãy nhập tên bài tập.');if(!validExercise(obj))throw Error('Điểm phải từ 0 trở lên. Mỗi test cần input và output là chuỗi (đặt trong dấu ngoặc kép).');
+ if(editIndex<0){activeExercises().push(obj);editIndex=activeExercises().length-1;}else activeExercises()[editIndex]=obj;
+ persist();selectExercise(editIndex);closeModal('exerciseModal');}catch(err){$('exerciseError').textContent=err.message;}};
+$('removeExercise').onclick=()=>{if(!activeExercises()[current]||!confirm('Xóa bài tập này?'))return;activeExercises().splice(current,1);persist();selectExercise(Math.max(0,Math.min(current,activeExercises().length-1)));};
+const clean=({title,points,description,starter,tests})=>({title,points,description,starter,tests});
+function importExam(data){if(!validExam(data))throw Error('JSON không đúng định dạng. Mỗi bài cần title và tests, mỗi test có input và output dạng chuỗi.');exams.push({id:newId(),title:data.title,description:data.description||'',exercises:data.exercises.map(clean)});examIndex=exams.length-1;persist();selectExercise(0);}
+$('importBtn').onclick=()=>{$('importText').value='';$('importError').textContent='';showModal('importModal');};$('chooseJsonFile').onclick=()=>$('jsonFile').click();
+$('doImport').onclick=()=>{try{importExam(JSON.parse($('importText').value));closeModal('importModal');}catch(err){$('importError').textContent=err.message;}};
+$('jsonFile').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{importExam(JSON.parse(await f.text()));closeModal('importModal');}catch(err){alert(err.message);}ev.target.value='';};
+$('exportBtn').onclick=()=>{const x=activeExam(),data={title:x.title,description:x.description||'',exercises:x.exercises.map(clean)};const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=(x.title.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/[^a-z0-9-_]+/gi,'_')||'de_python')+'.json';a.click();URL.revokeObjectURL(url);};
+const norm=s=>s.replace(/\r/g,'').split('\n').map(l=>l.trimEnd()).join('\n').replace(/\n+$/,'');
+const NUM=/^[-+]?(\d+(\.\d*)?|\.\d+)([eE][-+]?\d+)?$/,INT=/^[-+]?\d+$/;
+function sameToken(x,y){if(x===y)return true;if(!NUM.test(x)||!NUM.test(y)||(INT.test(x)&&INT.test(y)))return false;return Math.abs(x-y)<=1e-4;}
+function matches(out,expected){const a=norm(out).split('\n'),b=norm(expected).split('\n');return a.length===b.length&&a.every((line,i)=>{const x=line.trim().split(/\s+/),y=b[i].trim().split(/\s+/);return x.length===y.length&&x.every((t,j)=>sameToken(t,y[j]));});}
+function addLine(ok,text){const d=document.createElement('div'),t=document.createElement('span');d.className='line'+(ok?'':' fail');d.innerHTML=icon(ok?'ok':'no');t.textContent=text;d.appendChild(t);$('result').appendChild(d);}
+const WORKER=String.raw`
+let judge,py;
+self.onmessage=async ev=>{const m=ev.data;try{
+ if(m.type==='init'){importScripts("https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js");py=await loadPyodide();await py.runPythonAsync(m.judge);judge=py.globals.get("judge");postMessage({ok:true});return;}
+ if(m.type==='pkg'){await py.loadPackagesFromImports(m.code);py.globals.set('_src',m.code);await py.runPythonAsync('from pyodide.code import find_imports\nfor n in find_imports(_src):\n    try: __import__(n)\n    except Exception: pass');postMessage({ok:true});return;}
+ postMessage({ok:true,results:m.tests.map(t=>JSON.parse(judge(m.code,t.input)))});
+}catch(err){postMessage({ok:false,error:String(err)});}};`;
+let engine=null;
+function stopEngine(){if(engine){engine.worker.terminate();engine=null;}}
+function ask(worker,message,ms,late){return new Promise((res,rej)=>{const timer=setTimeout(()=>rej(Error(late)),ms);worker.onmessage=ev=>{clearTimeout(timer);res(ev.data);};worker.onerror=()=>{clearTimeout(timer);rej(Error('Không thể khởi chạy Python. Kiểm tra kết nối Internet.'));};worker.postMessage(message);});}
+function loadEngine(){
+ if(engine)return engine.ready;
+ const url=URL.createObjectURL(new Blob([WORKER],{type:'text/javascript'})),worker=new Worker(url);
+ engine={worker};
+ engine.ready=ask(worker,{type:'init',judge:JUDGE},120000,'Tải Python quá lâu. Kiểm tra mạng rồi thử lại.').then(r=>{if(!r.ok)throw Error('Không tải được Python. Kiểm tra kết nối Internet.');return worker;}).catch(err=>{stopEngine();throw err;}).finally(()=>URL.revokeObjectURL(url));
+ return engine.ready;
+}
+function show(cls,text){$('result').className='result '+cls;$('result').textContent=text;}
+$('run').onclick=async()=>{
+ const btn=$('run'),code=$('code').value,e=activeExercises()[current];if(!e)return;
+ const here=()=>activeExercises()[current]===e;
+ btn.disabled=true;btn.textContent='Đang chạy...';show('','Đang chuẩn bị Python (lần đầu có thể mất một lúc)...');
+ try{
+  const worker=await loadEngine();
+  if(here())show('','Đang tải thư viện mà bài cần...');
+  const lib=await ask(worker,{type:'pkg',code},180000,'Tải thư viện quá lâu. Kiểm tra mạng rồi thử lại.');
+  if(!lib.ok)throw Error('Không tải được thư viện. '+lib.error);
+  if(here())show('','Đang chấm bài...');
+  const r=await ask(worker,{type:'run',code,tests:e.tests},20000,'Bài chạy quá 20 giây và đã bị dừng.');
+  if(!r.ok)throw Error(r.error);
+  const res=r.results.map((v,i)=>({...v,n:i+1,t:e.tests[i],ok:!v.err&&matches(v.out,e.tests[i].output)}));
+  const bad=res.filter(x=>!x.ok),passed=res.length-bad.length;
+  e.best=Math.max(e.best||0,passed/res.length);persist();render();
+  if(!here())return;
+  show(bad.length?'bad':'ok',(bad.length?'':'Hoàn thành! ')+'Đúng '+passed+'/'+res.length+' test, được '+num(pts(e)*passed/res.length)+'/'+num(pts(e))+' điểm.');
+  if(passed)addLine(true,passed+' test đúng');
+  bad.forEach(x=>addLine(false,'Test '+x.n+': Sai'+(x.err?'\n'+x.err:'')+(x.t.sample?'\nInput: '+x.t.input+'\nOutput của bạn: '+norm(x.out)+'\nMong đợi: '+x.t.output:' (test ẩn)')));
+ }catch(err){stopEngine();if(here())show('bad',err.message);}
+ finally{btn.disabled=false;btn.innerHTML=RUN_LABEL;}
+};
+function saveDraft(){const e=activeExercises()[current];if(e){e.draft=$('code').value;persist();}}
+$('code').addEventListener('input',saveDraft);
+$('reset').onclick=()=>{delete activeExercises()[current]?.draft;persist();$('code').value=activeExercises()[current]?.starter||'';$('result').className='result';$('result').textContent='Đã khôi phục code mẫu.';};
+$('code').addEventListener('keydown',e=>{if(e.key!=='Tab'||e.shiftKey)return;e.preventDefault();const t=e.target,v=t.value,from=t.selectionStart,to=t.selectionEnd;
+ if(v.slice(from,to).includes('\n')){const head=v.lastIndexOf('\n',from-1)+1;t.setRangeText(v.slice(head,to).replace(/^(?=.)/gm,'    '),head,to,'select');}else t.setRangeText('    ',from,to,'end');
+ paint();saveDraft();});
+const TOKEN=/(#[^\n]*)|((?:\b[rRbBuUfF]{1,2})?(?:"{3}[\s\S]*?(?:"{3}|$)|'{3}[\s\S]*?(?:'{3}|$)|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?))|(\b\d+(?:\.\d+)?\b)|\b(False|None|True|and|as|assert|async|await|break|class|continue|def|del|elif|else|except|finally|for|from|global|if|import|in|is|lambda|nonlocal|not|or|pass|raise|return|try|while|with|yield)\b|\b(abs|all|any|bool|dict|enumerate|filter|float|int|input|len|list|map|max|min|print|range|reversed|set|sorted|str|sum|tuple|type|zip)\b|([A-Za-z_]\w*)(?=\()/g;
+function escHl(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function highlight(src){let out='',last=0;for(const m of src.matchAll(TOKEN)){const kind='csnkbf'[m.slice(1).findIndex(g=>g!==undefined)];out+=escHl(src.slice(last,m.index))+'<span class="tk-'+kind+'">'+escHl(m[0])+'</span>';last=m.index+m[0].length;}return out+escHl(src.slice(last));}
+const editor=$('code'),hl=$('hl');
+function syncScroll(){hl.style.transform='translate('+-editor.scrollLeft+'px,'+-editor.scrollTop+'px)';}
+function paint(){hl.innerHTML=highlight(editor.value)+'\n ';syncScroll();}
+editor.addEventListener('input',paint);editor.addEventListener('scroll',syncScroll);
+const valueProp=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value');
+Object.defineProperty(editor,'value',{get(){return valueProp.get.call(this);},set(v){valueProp.set.call(this,v);paint();}});
+try{const saved=JSON.parse(localStorage.getItem(STORE)||'null');if(Array.isArray(saved)&&saved.length&&saved.every(validExam))exams=saved;}catch(err){}
+if(!exams.length){exams=[{id:'starter_exam',title:'Python nhập xuất',description:'',exercises:DEFAULT}];persist();}
+setMainMode('manage');selectExercise(0);
+</script></body></html>
